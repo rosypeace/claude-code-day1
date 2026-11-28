@@ -11,24 +11,12 @@
     :root {
       --leaf: #E8F5E9;      /* 背景：とても明るいペールグリーン */
       --leaf-deep: #d9c9ad; /* 区切り線：濃いめのベージュ */
-      --ink: #3b4a34;       /* 文字：落ち着いたオリーブ */
+      --ink: #333333;       /* 文字：読みやすい濃いグレー */
       --stem: #b5cdab;      /* パステルのセージグリーン */
       --sage-text: #5f7d57; /* 小さな文字用の少し濃いセージ */
       --tomato: #a7744b;    /* 判子：あたたかい焦げ茶 */
       --paper: #f8f2e7;     /* 名前の紙：生成り */
       --sage-soft: #e2eddb; /* 名前の背景：明るいパステルセージ */
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --leaf: #2a261f;
-        --leaf-deep: #4a4234;
-        --ink: #ece3d2;
-        --stem: #a9c194;
-        --tomato: #d3a379;
-        --paper: #343026;
-        --sage-soft: #39402f;
-        --sage-text: #a9c194;
-      }
     }
 
     * { box-sizing: border-box; }
@@ -141,9 +129,6 @@
     .sns svg { width: 16px; height: 16px; fill: currentColor; }
     .sns:hover { background: var(--ink); color: var(--paper); }
     .sns:focus-visible { outline: 3px solid var(--sage-text); outline-offset: 3px; }
-    @media (prefers-color-scheme: dark) {
-      .sns { color: var(--leaf); }
-    }
 
     /* スマホ：名前は横書きの帯に */
     @media (max-width: 560px) {
