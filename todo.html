@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToDoリスト</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4faf5;        /* 背景：ほんのり緑がかった白 */
+      --surface: #ffffff;   /* リストの面 */
+      --line: #e1ece3;      /* 区切り線 */
+      --text: #333333;      /* 文字 */
+      --muted: #7a857c;     /* 補助の文字 */
+      --accent: #4f9a6a;    /* チェック・ボタン */
+      --accent-soft: #e3f2e7;
+      --danger: #c9533f;    /* 削除 */
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      padding: 56px 16px;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .summary {
+      margin: 0 0 24px;
+      color: var(--muted);
+    }
+
+    /* 追加フォーム */
+    .add {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .add input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 16px;
+      font: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .add input:focus { border-color: var(--accent); }
+    .add button {
+      padding: 0 22px;
+      font: inherit;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .add button:hover { background: #3f8458; }
+
+    /* リスト */
+    .list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .list:empty { display: none; }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-top: 1px solid var(--line);
+    }
+    .item:first-child { border-top: none; }
+
+    .item label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    /* チェックボックス */
+    .item input[type="checkbox"] {
+      appearance: none;
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      border: 2px solid #c3d4c7;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .item input[type="checkbox"]::after {
+      content: "";
+      width: 6px;
+      height: 11px;
+      border: solid #fff;
+      border-width: 0 2.5px 2.5px 0;
+      transform: translateY(-1px) rotate(45deg) scale(0);
+      transition: transform 0.15s;
+    }
+    .item input[type="checkbox"]:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .item input[type="checkbox"]:checked::after {
+      transform: translateY(-1px) rotate(45deg) scale(1);
+    }
+
+    .item .text {
+      overflow-wrap: anywhere;
+      transition: color 0.15s;
+    }
+    .item.done .text {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .delete {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .delete:hover { color: var(--danger); background: #fbeeeb; }
+
+    /* 空のとき */
+    .empty {
+      padding: 40px 16px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1.5px dashed var(--line);
+      border-radius: 16px;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+    .clear {
+      font: inherit;
+      font-size: 14px;
+      color: var(--muted);
+      background: none;
+      border: none;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .clear:hover { color: var(--danger); }
+
+    button:focus-visible,
+    input[type="checkbox"]:focus-visible {
+      outline: 3px solid var(--accent-soft);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 1.5px var(--accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>ToDoリスト</h1>
+    <p class="summary" id="summary" aria-live="polite"></p>
+
+    <form class="add" id="add-form">
+      <input id="new-task" type="text" placeholder="やることを入力" aria-label="新しいタスク" autocomplete="off" maxlength="200">
+      <button type="submit">追加</button>
+    </form>
+
+    <ul class="list" id="list"></ul>
+    <p class="empty" id="empty">タスクはまだありません。上の欄に入力して「追加」を押してください。</p>
+
+    <div class="footer" id="footer">
+      <button class="clear" id="clear-done" type="button">完了したタスクを削除</button>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "todo-items";
+    const form = document.getElementById("add-form");
+    const input = document.getElementById("new-task");
+    const list = document.getElementById("list");
+    const empty = document.getElementById("empty");
+    const summary = document.getElementById("summary");
+    const footer = document.getElementById("footer");
+    const clearDone = document.getElementById("clear-done");
+
+    // ブラウザに保存されたタスクを読み込む（再読み込みしても消えない）
+    let todos = [];
+    try {
+      todos = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch (e) {
+      todos = [];
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+      } catch (e) {
+        // 保存できない環境でも画面上は動くようにする
+      }
+    }
+
+    function render() {
+      list.innerHTML = "";
+
+      todos.forEach((todo) => {
+        const li = document.createElement("li");
+        li.className = "item" + (todo.done ? " done" : "");
+
+        const label = document.createElement("label");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = todo.done;
+        checkbox.addEventListener("change", () => {
+          todo.done = checkbox.checked;
+          save();
+          render();
+        });
+
+        const text = document.createElement("span");
+        text.className = "text";
+        text.textContent = todo.text;
+
+        label.append(checkbox, text);
+
+        const del = document.createElement("button");
+        del.className = "delete";
+        del.type = "button";
+        del.textContent = "×";
+        del.setAttribute("aria-label", `「${todo.text}」を削除`);
+        del.addEventListener("click", () => {
+          todos = todos.filter((t) => t.id !== todo.id);
+          save();
+          render();
+          input.focus();
+        });
+
+        li.append(label, del);
+        list.append(li);
+      });
+
+      const remaining = todos.filter((t) => !t.done).length;
+      const doneCount = todos.length - remaining;
+
+      empty.hidden = todos.length > 0;
+      footer.hidden = doneCount === 0;
+
+      if (todos.length === 0) {
+        summary.textContent = "今日やることを書き出しましょう";
+      } else if (remaining === 0) {
+        summary.textContent = "すべて完了しました";
+      } else {
+        summary.textContent = `残り ${remaining} 件（全 ${todos.length} 件）`;
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) {
+        input.focus();
+        return;
+      }
+      todos.push({ id: Date.now() + Math.random(), text, done: false });
+      input.value = "";
+      save();
+      render();
+      input.focus();
+    });
+
+    clearDone.addEventListener("click", () => {
+      todos = todos.filter((t) => !t.done);
+      save();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
