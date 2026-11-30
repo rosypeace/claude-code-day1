@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>色コードツール</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background: #F1F8F4;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+      padding: 32px 28px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.88rem;
+      color: #777;
+      margin-bottom: 24px;
+    }
+
+    .preview {
+      width: 100%;
+      height: 140px;
+      border-radius: 12px;
+      border: 1px solid #e5e5e5;
+      margin-bottom: 20px;
+      transition: background 0.15s;
+    }
+
+    .picker-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .picker-row label {
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 56px;
+      height: 40px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: none;
+      cursor: pointer;
+      padding: 3px;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: none; border-radius: 5px; }
+    input[type="color"]::-moz-color-swatch { border: none; border-radius: 5px; }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .code-label {
+      width: 44px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #888;
+      letter-spacing: 0.05em;
+    }
+
+    .code-value {
+      flex: 1;
+      min-width: 0;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 1rem;
+      background: #F7F7F7;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #333;
+    }
+    .code-value:focus { outline: 2px solid #A5D6A7; outline-offset: 1px; }
+
+    .copy-btn {
+      flex-shrink: 0;
+      width: 84px;
+      padding: 10px 0;
+      font-size: 0.85rem;
+      border: none;
+      border-radius: 8px;
+      background: #66BB6A;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .copy-btn:hover { background: #4CAF50; }
+    .copy-btn.copied { background: #9E9E9E; }
+
+    .hint {
+      margin-top: 18px;
+      font-size: 0.78rem;
+      color: #999;
+      text-align: center;
+    }
+
+    .back {
+      display: block;
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #4CAF50;
+      text-decoration: none;
+    }
+    .back:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>色コードツール</h1>
+    <p class="subtitle">好きな色を選んで、コードをワンクリックでコピー</p>
+
+    <div class="preview" id="preview"></div>
+
+    <div class="picker-row">
+      <label for="picker">色を選ぶ</label>
+      <input type="color" id="picker" value="#E8F5E9">
+    </div>
+
+    <div class="code-row">
+      <span class="code-label">HEX</span>
+      <input class="code-value" id="hex" type="text" spellcheck="false" aria-label="HEXコード">
+      <button class="copy-btn" data-target="hex">コピー</button>
+    </div>
+
+    <div class="code-row">
+      <span class="code-label">RGB</span>
+      <input class="code-value" id="rgb" type="text" readonly aria-label="RGBコード">
+      <button class="copy-btn" data-target="rgb">コピー</button>
+    </div>
+
+    <p class="hint">HEX欄に直接コードを入力して色を指定することもできます</p>
+
+    <a class="back" href="index.html">← トップへ戻る</a>
+  </main>
+
+  <script>
+    const picker = document.getElementById('picker');
+    const preview = document.getElementById('preview');
+    const hexField = document.getElementById('hex');
+    const rgbField = document.getElementById('rgb');
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function update(hex) {
+      hex = hex.toUpperCase();
+      const [r, g, b] = hexToRgb(hex);
+      preview.style.background = hex;
+      picker.value = hex.toLowerCase();
+      if (document.activeElement !== hexField) hexField.value = hex;
+      rgbField.value = `rgb(${r}, ${g}, ${b})`;
+    }
+
+    picker.addEventListener('input', e => update(e.target.value));
+
+    // HEX欄の手入力（#RGB / #RRGGBB、# は省略可）
+    hexField.addEventListener('input', () => {
+      let v = hexField.value.trim().replace(/^#?/, '#');
+      if (/^#[0-9a-f]{3}$/i.test(v)) {
+        v = '#' + v.slice(1).split('').map(c => c + c).join('');
+      }
+      if (/^#[0-9a-f]{6}$/i.test(v)) update(v);
+    });
+    hexField.addEventListener('blur', () => update(picker.value));
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        // クリップボードAPIが使えない環境向けのフォールバック
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+    }
+
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        await copyText(document.getElementById(btn.dataset.target).value);
+        btn.textContent = 'コピー済み';
+        btn.classList.add('copied');
+        clearTimeout(btn._timer);
+        btn._timer = setTimeout(() => {
+          btn.textContent = 'コピー';
+          btn.classList.remove('copied');
+        }, 1500);
+      });
+    });
+
+    update(picker.value);
+  </script>
+</body>
+</html>
